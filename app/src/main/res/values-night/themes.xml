@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Only the window behind Compose, so a dark phone does not flash white at launch. -->
+    <style name="Theme.PlantAssistant" parent="android:Theme.Material.NoActionBar" />
+</resources>

@@ -1,6 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Plant Assistant</string>
+    <string name="back">Back</string>
+    <string name="loading_plants">Loading your plants</string>
+
+    <!-- Plant list -->
+    <string name="ask_assistant">Ask the assistant</string>
+    <string name="species_and_interval">%1$s · %2$s</string>
+    <plurals name="water_every">
+        <item quantity="one">every day</item>
+        <item quantity="other">every %d days</item>
+    </plurals>
+
+    <!-- Watering status -->
+    <plurals name="days_late">
+        <item quantity="one">%d day late</item>
+        <item quantity="other">%d days late</item>
+    </plurals>
+    <plurals name="due_in_days">
+        <item quantity="one">Tomorrow</item>
+        <item quantity="other">In %d days</item>
+    </plurals>
+    <string name="due_today">Due today</string>
+    <string name="on_time">On time</string>
+
+    <!-- Plant detail -->
+    <string name="next_watering">Next watering: %s</string>
+    <string name="mark_watered">Mark as watered today</string>
+    <string name="watered_today">Watered today</string>
+    <string name="history">Watering history</string>
+    <string name="no_history">No waterings yet.</string>
+
+    <!-- Assistant -->
     <string name="page_failed_title">The assistant could not load</string>
     <string name="page_failed_text">Check your internet connection, then try again.</string>
     <string name="webview_too_old">Update Android System WebView from Google Play to use the assistant.</string>

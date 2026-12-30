@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -27,14 +26,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import io.github.angelabosilkovska.plantassistant.BuildConfig
 import io.github.angelabosilkovska.plantassistant.R
-import io.github.angelabosilkovska.plantassistant.tools.PlantTools
+import io.github.angelabosilkovska.plantassistant.ui.BackButton
+import io.github.angelabosilkovska.plantassistant.ui.Loading
 
 private enum class PageState { LOADING, READY, FAILED }
 
@@ -44,7 +43,7 @@ private val PAGE_HOST = Uri.parse(PAGE_URL).host
 /** The chat page in a WebView, with native loading and error states over it. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AssistantScreen() {
+fun AssistantScreen(onBack: () -> Unit, viewModel: AssistantViewModel = hiltViewModel()) {
     // `remember` keeps these values while Compose redraws. Changing a mutableStateOf value triggers that redraw.
     var pageState by remember { mutableStateOf(PageState.LOADING) }
     var signInHost by remember { mutableStateOf<String?>(null) }
@@ -71,7 +70,12 @@ fun AssistantScreen() {
 
     Scaffold(
         // Shows whose page this is during a sign-in, since a WebView has no address bar.
-        topBar = { TopAppBar(title = { Text(signInHost ?: stringResource(R.string.app_name)) }) },
+        topBar = {
+            TopAppBar(
+                title = { Text(signInHost ?: stringResource(R.string.app_name)) },
+                navigationIcon = { BackButton(onBack) },
+            )
+        },
         // safeDrawing includes the keyboard, so the question box stays above it.
         contentWindowInsets = WindowInsets.safeDrawing,
     ) { padding ->
@@ -85,7 +89,7 @@ fun AssistantScreen() {
                 modifier = Modifier.fillMaxSize(),
                 factory = { context ->
                     createAssistantWebView(context, NavigationPolicy(BuildConfig.PAGE_ORIGIN), listener).also {
-                        ToolBridge(PlantTools(), scope).attachTo(it, BuildConfig.PAGE_ORIGIN)
+                        ToolBridge(viewModel.tools, scope).attachTo(it, BuildConfig.PAGE_ORIGIN)
                         it.loadUrl(PAGE_URL)
                         webView = it
                     }
@@ -96,12 +100,7 @@ fun AssistantScreen() {
                 },
             )
             when (pageState) {
-                PageState.LOADING -> {
-                    val loading = stringResource(R.string.loading)
-                    CircularProgressIndicator(
-                        Modifier.align(Alignment.Center).semantics { contentDescription = loading },
-                    )
-                }
+                PageState.LOADING -> Loading(stringResource(R.string.loading))
                 PageState.READY -> Unit
                 PageState.FAILED -> Message(
                     title = stringResource(R.string.page_failed_title),

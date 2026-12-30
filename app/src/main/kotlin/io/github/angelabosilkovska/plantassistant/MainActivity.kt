@@ -4,16 +4,18 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.material3.MaterialTheme
-import io.github.angelabosilkovska.plantassistant.assistant.AssistantScreen
+import dagger.hilt.android.AndroidEntryPoint
+import io.github.angelabosilkovska.plantassistant.ui.PlantNavigation
+import io.github.angelabosilkovska.plantassistant.ui.theme.PlantTheme
 
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            MaterialTheme {
-                AssistantScreen()
+            PlantTheme {
+                PlantNavigation()
             }
         }
     }

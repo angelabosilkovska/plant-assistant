@@ -4,7 +4,8 @@ An Android app whose AI chat answers from the app's own data. The chat is
 [AI Connect](https://github.com/tensorpass/aiconnect) in a WebView. When the model needs data, it calls a tool that runs in
 Kotlin.
 
-**Status: early prototype.** One tool with fixed sample plants, to test the connection between the two halves.
+**Status: in progress.** The app has a plant list, a plant screen with its watering history, and a chat with one tool
+that reads the same database. The plants are samples, stored on the phone.
 
 ## How a question is answered
 
@@ -15,7 +16,7 @@ Compose screen ── WebView ── web page ── <aiconnect-chat> ── AI 
       Kotlin  ◄── JSON message ──┴──────────────────────────────┘
 ```
 
-- `app/`: the Android app (Kotlin, Jetpack Compose).
+- `app/`: the Android app (Kotlin, Jetpack Compose, Room, Hilt).
 - `web/`: the page with the chat (TypeScript, Vite).
 
 ## Run it
@@ -31,4 +32,5 @@ You need Android Studio, Node.js and a phone or emulator with USB debugging.
 
 ## Tests
 
-`./gradlew :app:testDebugUnitTest` and, in `web/`, `npm test`.
+`./gradlew :app:testDebugUnitTest` and, in `web/`, `npm test`. The database and screen tests use Robolectric, so they need
+no phone or emulator.

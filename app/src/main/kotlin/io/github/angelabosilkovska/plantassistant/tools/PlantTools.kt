@@ -1,7 +1,10 @@
 package io.github.angelabosilkovska.plantassistant.tools
 
-import java.time.LocalDate
-import java.time.temporal.ChronoUnit
+import io.github.angelabosilkovska.plantassistant.data.DateProvider
+import io.github.angelabosilkovska.plantassistant.data.PlantRepository
+import io.github.angelabosilkovska.plantassistant.domain.WateringStatus
+import javax.inject.Inject
+import kotlinx.coroutines.flow.first
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.addJsonObject
@@ -15,12 +18,8 @@ sealed interface ToolResult {
     data class Failure(val code: String, val message: String) : ToolResult
 }
 
-/**
- * The tools the model may call. A call comes from the model, so its name and arguments are untrusted input.
- *
- * Phase 1 uses fixed sample plants, to prove that an answer can come from Kotlin. Room replaces them in Phase 2.
- */
-class PlantTools(private val today: () -> LocalDate = LocalDate::now) {
+/** The tools the model may call. A call comes from the model, so its name and arguments are untrusted input. */
+class PlantTools @Inject constructor(private val repository: PlantRepository, private val dates: DateProvider) {
 
     // No tool takes arguments yet, so `args` is not read. The first one that does must validate them here.
     @Suppress("UNUSED_PARAMETER")
@@ -29,34 +28,24 @@ class PlantTools(private val today: () -> LocalDate = LocalDate::now) {
         else -> ToolResult.Failure("unknown_tool", "The app has no tool with that name.")
     }
 
-    private fun latePlants(): JsonObject {
-        val today = today()
-        val late = samplePlants(today)
-            .map { it to it.daysLate(today) }
-            .filter { (_, daysLate) -> daysLate > 0 }
-            .sortedByDescending { (_, daysLate) -> daysLate }
+    private suspend fun latePlants(): JsonObject {
+        // first() takes the current list and stops watching. The latest plants already come first.
+        val plants = repository.plants.first()
         return buildJsonObject {
-            put("today", today.toString())
+            put("today", dates.today().toString())
             putJsonArray("latePlants") {
-                late.forEach { (plant, daysLate) ->
-                    addJsonObject {
-                        put("name", plant.name)
-                        put("lastWatered", plant.lastWatered.toString())
-                        put("daysLate", daysLate)
+                plants.forEach { plant ->
+                    val status = plant.status
+                    if (status is WateringStatus.Late) {
+                        addJsonObject {
+                            put("name", plant.name)
+                            put("species", plant.species)
+                            put("lastWatered", plant.lastWateredOn.toString())
+                            put("daysLate", status.days)
+                        }
                     }
                 }
             }
         }
     }
-
-    private data class SamplePlant(val name: String, val lastWatered: LocalDate, val intervalDays: Long) {
-        fun daysLate(today: LocalDate): Long = ChronoUnit.DAYS.between(lastWatered.plusDays(intervalDays), today)
-    }
-
-    // Unusual names, so an answer that contains them can only have come from this file.
-    private fun samplePlants(today: LocalDate) = listOf(
-        SamplePlant("Basil Rathbone", lastWatered = today.minusDays(5), intervalDays = 2),
-        SamplePlant("Fernando", lastWatered = today.minusDays(4), intervalDays = 3),
-        SamplePlant("Spike", lastWatered = today.minusDays(6), intervalDays = 21),
-    )
 }
