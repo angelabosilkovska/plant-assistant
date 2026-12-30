@@ -102,10 +102,10 @@ The database and screen tests run on the computer with Robolectric, so they need
 
 | Device | What was tested |
 | --- | --- |
-| Samsung Galaxy S25, Android 17, WebView 159 | An early version: a free AI answer that used `get_late_plants` |
-| Emulator, Android 15, WebView and Chrome 124 | All tools through the bridge without the AI, confirming, declining and cancelling, rotation, dark theme, a crashed or unreachable page, the Custom Tab, the link back, and the hosted page |
+| Samsung Galaxy S25, Android 17, WebView 159 | With the hosted page and real AI answers: finding late plants, recording a watering, asking about the watering history, using up the free answers, and opening "Use my own AI" in the browser |
+| Emulator, Android 15, WebView and Chrome 124 | Without the AI: all tools through the bridge, confirming, declining and cancelling, rotation, dark theme, a crashed or unreachable page, the Custom Tab, and the link back |
 
-Not tested yet: an AI answer with the other three tools, connecting an account, and running out of free answers.
+Not tested yet: connecting an account through the TensorPass app, other phones, and using the app with TalkBack.
 
 ## Known limits
 
