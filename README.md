@@ -1,12 +1,8 @@
-
-
-https://github.com/user-attachments/assets/fbe0aedd-b450-426f-a0f6-34126162b603
-
-<!-- Video goes here. -->
-
 # Plant Assistant
 
 A small Android app for looking after house plants, with an AI chat that answers from the app's own data and can act on it.
+
+https://github.com/user-attachments/assets/fbe0aedd-b450-426f-a0f6-34126162b603
 
 - **"Which plants are late?"** The model calls a tool, Kotlin reads the local database, and the answer uses that data.
 - **"I watered the basil."** The app asks you to confirm in a native dialog. Only then does the database change, and the
@@ -101,15 +97,6 @@ cd web && npm test
 ```
 
 The database and screen tests run on the computer with Robolectric, so they need no phone.
-
-## Tested on
-
-| Device | What was tested |
-| --- | --- |
-| Samsung Galaxy S25, Android 17, WebView 159 | With the hosted page and real AI answers: finding late plants, recording a watering, asking about the watering history, using up the free answers, and opening "Use my own AI" in the browser |
-| Emulator, Android 15, WebView and Chrome 124 | Without the AI: all tools through the bridge, confirming, declining and cancelling, rotation, dark theme, a crashed or unreachable page, the Custom Tab, and the link back |
-
-Not tested yet: connecting an account through the TensorPass app, other phones, and using the app with TalkBack.
 
 ## Known limits
 
