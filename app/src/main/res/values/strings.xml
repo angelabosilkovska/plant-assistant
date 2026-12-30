@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Plant Assistant</string>
+    <string name="page_failed_title">The assistant could not load</string>
+    <string name="page_failed_text">Check your internet connection, then try again.</string>
+    <string name="webview_too_old">Update Android System WebView from Google Play to use the assistant.</string>
+    <string name="retry">Try again</string>
+    <string name="loading">Loading the assistant</string>
+</resources>
