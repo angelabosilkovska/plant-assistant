@@ -7,6 +7,9 @@ plugins {
     alias(libs.plugins.room)
 }
 
+// The chat page. Its bridge to Kotlin works for this exact address only.
+val hostedPage = "https://plant-assistant-android.vercel.app"
+
 // AGP 9 compiles Kotlin itself, so there is no kotlin-android plugin.
 android {
     namespace = "io.github.angelabosilkovska.plantassistant"
@@ -24,12 +27,12 @@ android {
 
     buildTypes {
         debug {
-            // The page served by `npm run dev`, reached over USB with `adb reverse tcp:5173 tcp:5173`.
-            buildConfigField("String", "PAGE_ORIGIN", "\"http://localhost:5173\"")
+            // To work on the page itself, build with -PpageOrigin=http://localhost:5173. The README has the steps.
+            val pageOrigin = providers.gradleProperty("pageOrigin").getOrElse(hostedPage)
+            buildConfigField("String", "PAGE_ORIGIN", "\"$pageOrigin\"")
         }
         release {
-            // Not deployed yet. `.invalid` never resolves, so a release build cannot load someone else's page.
-            buildConfigField("String", "PAGE_ORIGIN", "\"https://plant-assistant.invalid\"")
+            buildConfigField("String", "PAGE_ORIGIN", "\"$hostedPage\"")
         }
     }
 
