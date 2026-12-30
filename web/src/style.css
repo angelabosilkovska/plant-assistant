@@ -1,0 +1,30 @@
+html,
+body {
+  height: 100%;
+  margin: 0;
+  font-family: system-ui, sans-serif;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+}
+
+aiconnect-chat {
+  /* The chat is 560px high unless told otherwise. container-type lets cqh mean this box's own height. */
+  --aic-inline-height: 100cqh;
+  container-type: size;
+  flex: 1;
+  min-height: 0;
+}
+
+.bridge-check {
+  padding: 8px 12px;
+  border-bottom: 1px solid #ccc;
+  font-size: 13px;
+}
+
+.bridge-check pre {
+  margin: 8px 0 0;
+  white-space: pre-wrap;
+}

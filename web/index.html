@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Plant Assistant</title>
+    <link rel="stylesheet" href="/src/style.css">
+  </head>
+  <body>
+    <aiconnect-chat
+      variant="inline"
+      heading="Plant Assistant"
+      intro="Ask about your plants"
+      placeholder="Which plants are late?"
+      suggestions='["Which plants are late?"]'
+      tool-labels='{"get_late_plants": "Checking your plants"}'
+      system="You help someone look after their house plants. The plants are stored in their phone's app. Always call a tool to read them before you answer a question about them, and never invent a plant or a date. If a tool fails, say so plainly. Keep answers short."
+    ></aiconnect-chat>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
