@@ -12,8 +12,11 @@
         android:theme="@style/Theme.PlantAssistant"
         android:usesCleartextTraffic="false">
 
+        <!-- configChanges keeps the activity, and the chat in its WebView, through a rotation. Compose redraws by itself.
+             A theme or language change still recreates it. -->
         <activity
             android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

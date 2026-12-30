@@ -9,10 +9,10 @@ import org.junit.Test
 class BridgeProtocolTest {
 
     @Test
-    fun `a well-formed request is read`() {
-        val request = BridgeProtocol.parse("""{"id":"1","tool":"get_late_plants","args":{}}""")
-        assertEquals("1", request?.id)
-        assertEquals("get_late_plants", request?.tool)
+    fun `calls and cancels are read`() {
+        val call = BridgeProtocol.parse("""{"type":"call","id":"1","tool":"get_plants","args":{}}""")
+        assertEquals(PageMessage.Call("1", "get_plants"), call)
+        assertEquals(PageMessage.Cancel("1"), BridgeProtocol.parse("""{"type":"cancel","id":"1"}"""))
     }
 
     @Test
@@ -22,10 +22,12 @@ class BridgeProtocolTest {
             "",
             "not json",
             "[]",
-            """{"tool":"get_late_plants"}""",
-            """{"id":"","tool":"get_late_plants"}""",
-            """{"id":"1","tool":"get_late_plants","args":"text"}""",
-            """{"id":"1","tool":"${"x".repeat(20_000)}"}""",
+            """{"id":"1","tool":"get_plants"}""",
+            """{"type":"other","id":"1"}""",
+            """{"type":"call","tool":"get_plants"}""",
+            """{"type":"call","id":"","tool":"get_plants"}""",
+            """{"type":"call","id":"1","tool":"get_plants","args":"text"}""",
+            """{"type":"call","id":"1","tool":"${"x".repeat(20_000)}"}""",
         )
         malformed.forEach { assertNull(it?.take(60), BridgeProtocol.parse(it)) }
     }

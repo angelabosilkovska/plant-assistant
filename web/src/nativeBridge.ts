@@ -14,6 +14,10 @@ declare global {
   }
 }
 
+type PageMessage =
+  | { type: 'call'; id: string; tool: string; args: Record<string, unknown> }
+  | { type: 'cancel'; id: string };
+
 type Reply =
   | { id: string; ok: true; result: unknown }
   | { id: string; ok: false; error: { code: string; message: string } };
@@ -33,21 +37,23 @@ interface Pending {
   reject(error: BridgeError): void;
 }
 
-const DEFAULT_TIMEOUT_MS = 10_000;
+interface CallOptions {
+  timeoutMs: number;
+  /** Aborts when the user presses Stop in the chat. */
+  signal?: AbortSignal;
+}
 
 export class NativeBridge {
   private readonly pending = new Map<string, Pending>();
   private readonly port: NativePort;
-  private readonly timeoutMs: number;
 
-  constructor(port: NativePort, timeoutMs = DEFAULT_TIMEOUT_MS) {
+  constructor(port: NativePort) {
     this.port = port;
-    this.timeoutMs = timeoutMs;
     port.onmessage = (event) => this.receive(event.data);
   }
 
   /** Runs a tool in Kotlin. Rejects with a BridgeError on failure, on timeout, or when `signal` aborts. */
-  call(tool: string, args: Record<string, unknown>, signal?: AbortSignal): Promise<unknown> {
+  call(tool: string, args: Record<string, unknown>, { timeoutMs, signal }: CallOptions): Promise<unknown> {
     return new Promise((resolve, reject) => {
       if (signal?.aborted) {
         reject(new BridgeError('cancelled', 'The user stopped the answer.'));
@@ -55,15 +61,17 @@ export class NativeBridge {
       }
 
       const id = crypto.randomUUID();
-      const onAbort = () => fail('cancelled', 'The user stopped the answer.');
-      const timer = setTimeout(() => fail('timeout', 'The app did not answer in time.'), this.timeoutMs);
+      const onAbort = () => giveUp('cancelled', 'The user stopped the answer.');
+      const timer = setTimeout(() => giveUp('timeout', 'The app did not answer in time.'), timeoutMs);
       const finish = () => {
         clearTimeout(timer);
         signal?.removeEventListener('abort', onAbort);
         this.pending.delete(id);
       };
-      const fail = (code: string, message: string) => {
+      const giveUp = (code: string, message: string) => {
         finish();
+        // Tells Kotlin too, so it does not leave a question on the screen that nobody is waiting for.
+        this.send({ type: 'cancel', id });
         reject(new BridgeError(code, message));
       };
 
@@ -78,8 +86,12 @@ export class NativeBridge {
           reject(error);
         },
       });
-      this.port.postMessage(JSON.stringify({ id, tool, args }));
+      this.send({ type: 'call', id, tool, args });
     });
+  }
+
+  private send(message: PageMessage): void {
+    this.port.postMessage(JSON.stringify(message));
   }
 
   private receive(data: string): void {

@@ -14,6 +14,7 @@ private val LightColors = lightColorScheme(
     onPrimary = Color(0xFFFFFFFF),
     primaryContainer = Color(0xFFDDEFE3),
     onPrimaryContainer = Color(0xFF1D4D34),
+    secondary = Color(0xFF1B5296),
     secondaryContainer = Color(0xFFE0ECFA),
     onSecondaryContainer = Color(0xFF1B5296),
     tertiaryContainer = Color(0xFFFCEBD3),
@@ -26,7 +27,8 @@ private val LightColors = lightColorScheme(
     onSurface = Color(0xFF18241D),
     surfaceVariant = Color(0xFFE6EBE4),
     onSurfaceVariant = Color(0xFF4E5D54),
-    surfaceContainerLow = Color(0xFFFFFFFF),
+    surfaceContainerLow = Color(0xFFFFFFFF), // Cards
+    surfaceContainerHigh = Color(0xFFFFFFFF), // Dialogs
     outlineVariant = Color(0xFFDCE3D9),
 )
 
@@ -35,6 +37,7 @@ private val DarkColors = darkColorScheme(
     onPrimary = Color(0xFF0D2B1B),
     primaryContainer = Color(0xFF1F3F2E),
     onPrimaryContainer = Color(0xFFABE0C2),
+    secondary = Color(0xFF9CC2F3),
     secondaryContainer = Color(0xFF1D2E45),
     onSecondaryContainer = Color(0xFF9CC2F3),
     tertiaryContainer = Color(0xFF3E2D16),
@@ -48,6 +51,7 @@ private val DarkColors = darkColorScheme(
     surfaceVariant = Color(0xFF26312A),
     onSurfaceVariant = Color(0xFFA9B9AE),
     surfaceContainerLow = Color(0xFF19221B),
+    surfaceContainerHigh = Color(0xFF222D25),
     outlineVariant = Color(0xFF2E3A32),
 )
 

@@ -1,6 +1,5 @@
 package io.github.angelabosilkovska.plantassistant.assistant
 
-import android.net.Uri
 import android.webkit.WebView
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
@@ -29,16 +28,20 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.angelabosilkovska.plantassistant.BuildConfig
 import io.github.angelabosilkovska.plantassistant.R
 import io.github.angelabosilkovska.plantassistant.ui.BackButton
+import io.github.angelabosilkovska.plantassistant.ui.ConfirmWateringDialog
 import io.github.angelabosilkovska.plantassistant.ui.Loading
 
-private enum class PageState { LOADING, READY, FAILED }
+/** CRASHED: Android ended the WebView's own process, for example to free memory. That WebView is of no more use. */
+private enum class PageState { LOADING, READY, FAILED, CRASHED }
 
 private const val PAGE_URL = "${BuildConfig.PAGE_ORIGIN}/"
-private val PAGE_HOST = Uri.parse(PAGE_URL).host
+private val PAGE_HOST = PAGE_URL.toUri().host
 
 /** The chat page in a WebView, with native loading and error states over it. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -52,15 +55,18 @@ fun AssistantScreen(onBack: () -> Unit, viewModel: AssistantViewModel = hiltView
 
     // Cancelled when the screen leaves, which also stops any tool still running.
     val scope = rememberCoroutineScope()
+    val bridge = remember { ToolBridge(viewModel.tools, scope) }
 
     val listener = remember {
         object : PageListener {
             override fun onStarted(host: String) {
                 pageState = PageState.LOADING
+                bridge.cancelAll()
                 signInHost = host.takeIf { it != PAGE_HOST }
             }
             override fun onFinished() { pageState = PageState.READY }
             override fun onFailed() { pageState = PageState.FAILED }
+            override fun onCrashed() { pageState = PageState.CRASHED }
             override fun onHistoryChanged(canGoBack: Boolean) { pageCanGoBack = canGoBack }
         }
     }
@@ -68,11 +74,17 @@ fun AssistantScreen(onBack: () -> Unit, viewModel: AssistantViewModel = hiltView
     // Back returns from a sign-in page to the chat before it leaves the app.
     BackHandler(enabled = pageCanGoBack) { webView?.goBack() }
 
+    // The question a log_watering call is waiting on, drawn by the app so the page cannot fake or skip it.
+    val question by viewModel.question.collectAsStateWithLifecycle()
+    question?.let {
+        ConfirmWateringDialog(it.plant, onConfirm = { it.answer(true) }, onDismiss = { it.answer(false) })
+    }
+
     Scaffold(
         // Shows whose page this is during a sign-in, since a WebView has no address bar.
         topBar = {
             TopAppBar(
-                title = { Text(signInHost ?: stringResource(R.string.app_name)) },
+                title = { Text(signInHost ?: stringResource(R.string.assistant)) },
                 navigationIcon = { BackButton(onBack) },
             )
         },
@@ -84,21 +96,25 @@ fun AssistantScreen(onBack: () -> Unit, viewModel: AssistantViewModel = hiltView
                 Message(title = stringResource(R.string.webview_too_old))
                 return@Box
             }
-            // AndroidView puts a classic View inside Compose. The factory runs once, not on every redraw.
-            AndroidView(
-                modifier = Modifier.fillMaxSize(),
-                factory = { context ->
-                    createAssistantWebView(context, NavigationPolicy(BuildConfig.PAGE_ORIGIN), listener).also {
-                        ToolBridge(viewModel.tools, scope).attachTo(it, BuildConfig.PAGE_ORIGIN)
-                        it.loadUrl(PAGE_URL)
-                        webView = it
-                    }
-                },
-                onRelease = {
-                    webView = null
-                    it.destroy()
-                },
-            )
+            // Leaving the WebView out after a crash releases it. Trying again puts a new one in.
+            if (pageState != PageState.CRASHED) {
+                // AndroidView puts a classic View inside Compose. The factory runs once, not on every redraw.
+                AndroidView(
+                    modifier = Modifier.fillMaxSize(),
+                    factory = { context ->
+                        createAssistantWebView(context, NavigationPolicy(BuildConfig.PAGE_ORIGIN), listener).also {
+                            bridge.attachTo(it, BuildConfig.PAGE_ORIGIN)
+                            it.loadUrl(PAGE_URL)
+                            webView = it
+                        }
+                    },
+                    onRelease = {
+                        bridge.cancelAll()
+                        webView = null
+                        it.destroy()
+                    },
+                )
+            }
             when (pageState) {
                 PageState.LOADING -> Loading(stringResource(R.string.loading))
                 PageState.READY -> Unit
@@ -106,6 +122,14 @@ fun AssistantScreen(onBack: () -> Unit, viewModel: AssistantViewModel = hiltView
                     title = stringResource(R.string.page_failed_title),
                     text = stringResource(R.string.page_failed_text),
                     onRetry = { webView?.loadUrl(PAGE_URL) },
+                )
+                PageState.CRASHED -> Message(
+                    title = stringResource(R.string.page_crashed_title),
+                    text = stringResource(R.string.page_crashed_text),
+                    onRetry = {
+                        pageCanGoBack = false
+                        pageState = PageState.LOADING
+                    },
                 )
             }
         }

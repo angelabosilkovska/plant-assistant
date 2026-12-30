@@ -5,14 +5,18 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
+import android.graphics.Color
 import android.net.Uri
 import android.view.ViewGroup
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.core.net.toUri
 import io.github.angelabosilkovska.plantassistant.BuildConfig
 
 /** What the screen needs to hear from the WebView. */
@@ -20,6 +24,7 @@ interface PageListener {
     fun onStarted(host: String)
     fun onFinished()
     fun onFailed()
+    fun onCrashed()
     fun onHistoryChanged(canGoBack: Boolean)
 }
 
@@ -39,6 +44,7 @@ fun createAssistantWebView(
         allowContentAccess = false
         mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
     }
+    setBackgroundColor(Color.TRANSPARENT) // Shows the app's own colour until the page draws, also in the dark theme.
     webViewClient = AssistantWebViewClient(policy, listener)
 }
 
@@ -63,7 +69,7 @@ private class AssistantWebViewClient(
 
     override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
         failed = false
-        listener.onStarted(Uri.parse(url).host.orEmpty())
+        listener.onStarted(url.toUri().host.orEmpty())
     }
 
     override fun onPageFinished(view: WebView, url: String) {
@@ -71,10 +77,23 @@ private class AssistantWebViewClient(
     }
 
     override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
-        if (request.isForMainFrame) {
-            failed = true
-            listener.onFailed()
-        }
+        if (request.isForMainFrame) fail()
+    }
+
+    /** The server answered, but with an error such as 404 or 500. */
+    override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, response: WebResourceResponse) {
+        if (request.isForMainFrame) fail()
+    }
+
+    private fun fail() {
+        failed = true
+        listener.onFailed()
+    }
+
+    /** Returning true says we handled it. Otherwise Android closes the whole app. */
+    override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+        listener.onCrashed()
+        return true
     }
 
     override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) {

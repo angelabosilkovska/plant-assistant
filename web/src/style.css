@@ -18,6 +18,18 @@ aiconnect-chat {
   min-height: 0;
 }
 
+/* The browser would show the footer line in the wrong place until the chat's script has loaded. */
+aiconnect-chat:not(:defined) > [slot='footer'] {
+  display: none;
+}
+
+[slot='footer'] {
+  margin: 6px 12px;
+  font-size: 12px;
+  text-align: center;
+  opacity: 0.75;
+}
+
 .bridge-check {
   padding: 8px 12px;
   border-bottom: 1px solid #ccc;

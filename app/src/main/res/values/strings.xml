@@ -31,7 +31,16 @@
     <string name="history">Watering history</string>
     <string name="no_history">No waterings yet.</string>
 
+    <!-- Confirming a watering -->
+    <string name="confirm_title">Did you water %s?</string>
+    <string name="confirm_text">The assistant wants to record that you watered it today.</string>
+    <string name="confirm_yes">Yes, record it</string>
+    <string name="confirm_no">No</string>
+
     <!-- Assistant -->
+    <string name="assistant">Assistant</string>
+    <string name="page_crashed_title">The assistant stopped</string>
+    <string name="page_crashed_text">Android closed the chat page. Try again to start a new chat.</string>
     <string name="page_failed_title">The assistant could not load</string>
     <string name="page_failed_text">Check your internet connection, then try again.</string>
     <string name="webview_too_old">Update Android System WebView from Google Play to use the assistant.</string>
