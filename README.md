@@ -1,3 +1,7 @@
+
+
+https://github.com/user-attachments/assets/fbe0aedd-b450-426f-a0f6-34126162b603
+
 <!-- Video goes here. -->
 
 # Plant Assistant
