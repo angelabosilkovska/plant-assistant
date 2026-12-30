@@ -1,4 +1,4 @@
-// Development-only buttons that call the Kotlin tools without the model, so testing the bridge uses no free answer.
+// Development-only buttons that call the tools without the model, so testing them uses no free answer.
 
 import type { ToolSource } from '@tensorpass/aiconnect';
 
@@ -11,7 +11,7 @@ export function addBridgeCheck(tools: ToolSource): void {
     const button = document.createElement('button');
     button.textContent = label;
     button.addEventListener('click', async () => {
-      output.textContent = 'Calling Kotlin...';
+      output.textContent = 'Calling...';
       try {
         output.textContent = String(await tools.callTool(tool, args));
       } catch (error) {

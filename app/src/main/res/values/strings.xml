@@ -33,12 +33,19 @@
 
     <!-- Confirming a watering -->
     <string name="confirm_title">Did you water %s?</string>
-    <string name="confirm_text">The assistant wants to record that you watered it today.</string>
+    <string name="confirm_text_assistant">The assistant wants to record that you watered it today.</string>
+    <string name="confirm_text_link">A web page asked to record that you watered it today.</string>
     <string name="confirm_yes">Yes, record it</string>
     <string name="confirm_no">No</string>
+    <string name="recorded">Recorded</string>
+    <string name="already_recorded">%s is already recorded as watered today.</string>
+    <string name="unknown_link">This link does not match any of your plants.</string>
+    <string name="ok">OK</string>
 
     <!-- Assistant -->
     <string name="assistant">Assistant</string>
+    <string name="use_my_own_ai">Use my own AI</string>
+    <string name="no_browser">No browser found on this phone.</string>
     <string name="page_crashed_title">The assistant stopped</string>
     <string name="page_crashed_text">Android closed the chat page. Try again to start a new chat.</string>
     <string name="page_failed_title">The assistant could not load</string>

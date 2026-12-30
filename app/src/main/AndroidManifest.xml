@@ -23,5 +23,19 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Opened by plantassistant://water/3, which any page or app can send. It only ever asks a question. -->
+        <activity
+            android:name=".link.ConfirmWateringActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:theme="@style/Theme.PlantAssistant.Dialog">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="plantassistant" android:host="water" />
+            </intent-filter>
+        </activity>
     </application>
 </manifest>

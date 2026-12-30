@@ -13,8 +13,4 @@ describe('plantTools', () => {
     const [readTimeout, confirmTimeout] = call.mock.calls.map(([, , options]) => options.timeoutMs);
     expect(confirmTimeout).toBeGreaterThan(readTimeout);
   });
-
-  it('fails plainly outside the app', async () => {
-    await expect(plantTools(null).callTool('get_plants', {})).rejects.toMatchObject({ code: 'no_app' });
-  });
 });

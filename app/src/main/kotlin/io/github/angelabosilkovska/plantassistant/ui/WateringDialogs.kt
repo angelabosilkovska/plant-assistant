@@ -10,15 +10,28 @@ import androidx.compose.ui.res.stringResource
 import io.github.angelabosilkovska.plantassistant.R
 import io.github.angelabosilkovska.plantassistant.domain.Plant
 
-/** The only way a request from the assistant reaches the database. Back or a tap outside counts as no. */
+/**
+ * Every watering that did not start with a tap in the app goes through here first. Back or a tap outside counts as no.
+ *
+ * @param reason says who is asking.
+ */
 @Composable
-fun ConfirmWateringDialog(plant: Plant, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+fun ConfirmWateringDialog(plant: Plant, reason: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(painterResource(R.drawable.ic_drop), contentDescription = null) },
         title = { Text(stringResource(R.string.confirm_title, plant.name)) },
-        text = { Text(stringResource(R.string.confirm_text)) },
+        text = { Text(reason) },
         confirmButton = { TextButton(onConfirm) { Text(stringResource(R.string.confirm_yes)) } },
         dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.confirm_no)) } },
+    )
+}
+
+@Composable
+fun MessageDialog(text: String, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        text = { Text(text) },
+        confirmButton = { TextButton(onDismiss) { Text(stringResource(R.string.ok)) } },
     )
 }

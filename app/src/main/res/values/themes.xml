@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.PlantAssistant" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <!-- See-through, so the question appears over the browser it came from. -->
+    <style name="Theme.PlantAssistant.Dialog">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+    </style>
 </resources>

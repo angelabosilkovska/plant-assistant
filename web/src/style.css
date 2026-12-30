@@ -30,6 +30,17 @@ aiconnect-chat:not(:defined) > [slot='footer'] {
   opacity: 0.75;
 }
 
+.app-link {
+  margin: 8px 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #2b6b4a;
+  color: #fff;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+
 .bridge-check {
   padding: 8px 12px;
   border-bottom: 1px solid #ccc;

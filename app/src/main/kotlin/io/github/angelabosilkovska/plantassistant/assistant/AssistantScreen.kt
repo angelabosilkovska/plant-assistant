@@ -15,6 +15,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -24,6 +25,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -36,6 +38,7 @@ import io.github.angelabosilkovska.plantassistant.R
 import io.github.angelabosilkovska.plantassistant.ui.BackButton
 import io.github.angelabosilkovska.plantassistant.ui.ConfirmWateringDialog
 import io.github.angelabosilkovska.plantassistant.ui.Loading
+import kotlinx.coroutines.launch
 
 /** CRASHED: Android ended the WebView's own process, for example to free memory. That WebView is of no more use. */
 private enum class PageState { LOADING, READY, FAILED, CRASHED }
@@ -55,6 +58,7 @@ fun AssistantScreen(onBack: () -> Unit, viewModel: AssistantViewModel = hiltView
 
     // Cancelled when the screen leaves, which also stops any tool still running.
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
     val bridge = remember { ToolBridge(viewModel.tools, scope) }
 
     val listener = remember {
@@ -77,7 +81,12 @@ fun AssistantScreen(onBack: () -> Unit, viewModel: AssistantViewModel = hiltView
     // The question a log_watering call is waiting on, drawn by the app so the page cannot fake or skip it.
     val question by viewModel.question.collectAsStateWithLifecycle()
     question?.let {
-        ConfirmWateringDialog(it.plant, onConfirm = { it.answer(true) }, onDismiss = { it.answer(false) })
+        ConfirmWateringDialog(
+            plant = it.plant,
+            reason = stringResource(R.string.confirm_text_assistant),
+            onConfirm = { it.answer(true) },
+            onDismiss = { it.answer(false) },
+        )
     }
 
     Scaffold(
@@ -86,6 +95,11 @@ fun AssistantScreen(onBack: () -> Unit, viewModel: AssistantViewModel = hiltView
             TopAppBar(
                 title = { Text(signInHost ?: stringResource(R.string.assistant)) },
                 navigationIcon = { BackButton(onBack) },
+                actions = {
+                    TextButton(onClick = { scope.launch { openInCustomTab(context, viewModel.snapshotUrl(PAGE_URL)) } }) {
+                        Text(stringResource(R.string.use_my_own_ai))
+                    }
+                },
             )
         },
         // safeDrawing includes the keyboard, so the question box stays above it.
