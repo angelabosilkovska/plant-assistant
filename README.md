@@ -65,7 +65,12 @@ training. The app says so.
 
 ## Run it
 
-You need Android Studio, Node.js 24 or newer, and a phone or emulator with USB or wireless debugging.
+Open the project in Android Studio and run the `app` configuration on a phone or emulator with Android 8 or newer. The chat
+page is hosted at https://plant-assistant-android.vercel.app, so there is nothing else to start.
+
+### Work on the page
+
+You need Node.js 24 or newer.
 
 1. Start the page:
    ```
@@ -73,11 +78,11 @@ You need Android Studio, Node.js 24 or newer, and a phone or emulator with USB o
    npm install
    npm run dev
    ```
-2. Let the phone reach it. Repeat this after reconnecting the phone.
+2. Let the phone reach it, and install a build that uses it:
    ```
    adb reverse tcp:5173 tcp:5173
+   ./gradlew :app:installDebug -PpageOrigin=http://localhost:5173
    ```
-3. Run the `app` configuration from Android Studio.
 
 For free answers, create a site key with `npx @tensorpass/aiconnect site-key <your-domain>`, and put it in `web/.env.local` as
 `web/.env.example` shows. It also works on localhost. Without a key, the chat asks you to connect an account.
@@ -98,13 +103,13 @@ The database and screen tests run on the computer with Robolectric, so they need
 | Device | What was tested |
 | --- | --- |
 | Samsung Galaxy S25, Android 17, WebView 159 | An early version: a free AI answer that used `get_late_plants` |
-| Emulator, Android 15, WebView and Chrome 124 | All tools through the bridge without the AI, confirming, declining and cancelling, rotation, dark theme, a crashed or unreachable page, the Custom Tab, and the link back |
+| Emulator, Android 15, WebView and Chrome 124 | All tools through the bridge without the AI, confirming, declining and cancelling, rotation, dark theme, a crashed or unreachable page, the Custom Tab, the link back, and the hosted page |
 
-Not tested yet: an AI answer with the other three tools, connecting an account, running out of free answers, and a hosted page.
+Not tested yet: an AI answer with the other three tools, connecting an account, and running out of free answers.
 
 ## Known limits
 
-- The page is not hosted yet, so a release build has no page to load. Debug builds use the one on your computer.
+- The chat needs an internet connection. The plant list does not.
 - The chat is lost when you leave the assistant screen, or when Android closes the app.
 - In a Custom Tab, the plants are as they were when it opened, and the watering history is not included.
 - If the app stays open past midnight, "days late" updates after you leave the screen and come back.
@@ -112,6 +117,6 @@ Not tested yet: an AI answer with the other three tools, connecting an account, 
 
 ## Next
 
-- Host the page and use Android App Links, which only this app can open, in place of `plantassistant://`.
+- Use Android App Links, which only this app can open, in place of `plantassistant://`.
 - Add, edit and remove plants.
 - Keep the chat when leaving the assistant screen.
